@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深圳市德斯戈智能科技有限公司内部型号互转工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+        }
+        
+        @media (min-width: 992px) {
+            .main-content {
+                flex-direction: row;
+            }
+        }
+        
+        .search-section {
+            flex: 1;
+            margin-right: 0;
+            margin-bottom: 30px;
+        }
+        
+        @media (min-width: 992px) {
+            .search-section {
+                margin-right: 30px;
+                margin-bottom: 0;
+            }
+        }
+        
+        .results-section {
+            flex: 1;
+            background-color: #f9fafc;
+            border-radius: 8px;
+            padding: 25px;
+            border: 1px solid #e1e5eb;
+        }
+        
+        .search-mode-selector {
+            display: flex;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #d1d9e6;
+        }
+        
+        .search-mode {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background-color: #f9fafc;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .search-mode.active {
+            background-color: #4a6491;
+            color: white;
+        }
+        
+        .search-mode:not(.active):hover {
+            background-color: #eef2f7;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            border: 2px solid #d1d9e6;
+            border-radius: 10px;
+            transition: all 0.3s;
+            background-color: #f9fafc;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #4a6491;
+            box-shadow: 0 0 0 3px rgba(74, 100, 145, 0.2);
+        }
+        
+        .search-button {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #4a6491;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .search-button:hover {
+            background-color: #3a5479;
+        }
+        
+        .search-hint {
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #7d8da7;
+            text-align: center;
+        }
+        
+        .categories {
+            margin-top: 20px;
+        }
+        
+        .category-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .category-tag {
+            background-color: #eef2f7;
+            border: 1px solid #d1d9e6;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .category-tag:hover {
+            background-color: #e1e8f2;
+            transform: translateY(-2px);
+        }
+        
+        .category-tag.active {
+            background-color: #4a6491;
+            color: white;
+            border-color: #4a6491;
+        }
+        
+        .results-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eef2f7;
+        }
+        
+        .result-item {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #4a6491;
+            transition: transform 0.2s;
+        }
+        
+        .result-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .original-model {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .dsg-model {
+            font-size: 1.1rem;
+            color: #4a6491;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .category {
+            display: inline-block;
+            background-color: #eef2f7;
+            color: #5a6c7d;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        
+        .camera-details {
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            border-left: 3px solid #e1e5eb;
+        }
+        
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .detail-label {
+            color: #7d8da7;
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px 20px;
+            color: #7d8da7;
+        }
+        
+        .no-results i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            color: #d1d9e6;
+        }
+        
+        .instructions {
+            background-color: #f0f7ff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 4px solid #4a6491;
+        }
+        
+        .instructions h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7d8da7;
+            font-size: 0.9rem;
+            border-top: 1px solid #eef2f7;
+
+        }
+.lighting-details {
+    background-color: #f0f8ff;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    border-left: 3px solid #87ceeb;
+}
+
+/* 镜头详细信息样式 */
+.lens-details {
+    background-color: #f8fff0;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    border-left: 3px solid #9acd32;
+}
+
+/* 控制器和线材详细信息样式 */
+.accessory-details {
+    background-color: #fff8f0;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    border-left: 3px solid #ffa500;
+}
+
+/* 相机详细信息样式 */
+.camera-details {
+    background-color: #fff9fa;
+    border-radius: 6px;
+    padding: 10px;
+    margin-top: 10px;
+    font-size: 0.9rem;
+    border-left: 3px solid #e1e5eb;
+}
+
+        
+        .highlight {
+            background-color: #fffacd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #5a6c7d;
+        }
+        
+        .result-direction {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .result-direction span {
+            margin: 0 10px;
+            color: #7d8da7;
+        }
+        
+        .result-direction .arrow {
+            font-size: 1.5rem;
+            color: #4a6491;
+        }
+        
+        .result-type-label {
+            font-size: 0.85rem;
+            color: #7d8da7;
+            margin-bottom: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>深圳市德斯戈智能科技有限公司内部型号互转工具</h1>
+            <p class="subtitle">支持原型号与DSG型号双向查询</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="search-section">
+                <div class="search-mode-selector">
+                    <div class="search-mode active" id="searchModeOriginal">原型号 → DSG型号</div>
+                    <div class="search-mode" id="searchModeDSG">DSG型号 → 原型号</div>
+                </div>
+                
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" placeholder="请输入原型号，例如: MER2-041-32GM">
+                    <button class="search-button" id="searchButton">搜索</button>
+                </div>
+                <div class="search-hint" id="searchHint">输入原型号查询对应的DSG型号和产品分类</div>
+                
+                <div class="categories">
+                    <h3>产品分类</h3>
+                    <div class="category-list" id="categoryList">
+                        <!-- 分类标签将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="instructions">
+                    <h3>使用说明</h3>
+                    <p>1. 选择查询模式：原型号→DSG型号 或 DSG型号→原型号</p>
+                    <p>2. 在搜索框中输入型号（完整或部分型号）</p>
+                    <p>3. 点击搜索结果查看对应的型号和产品分类</p>
+                    <p>4. 点击上方分类标签可以筛选特定分类的产品</p>
+                    <p>5. 当前数据库包含 <span id="totalCount">0</span> 条型号记录</p>
+                    <p>6. ZahngLX出品 | 数据更新: 2025-12-02</p>
+                </div>
+            </div>
+            
+            <div class="results-section">
+                <h2 class="results-title" id="resultsTitle">原型号 → DSG型号 搜索结果</h2>
+                <div id="resultsContainer">
+                    <div class="no-results">
+                        <i>🔍</i>
+                        <p>请输入型号开始搜索</p>
+                        <p>或点击上方分类标签查看特定分类的产品</p>
+                    </div>
+                </div>
+                
+                <div class="stats">
+                    <div id="resultsCount">0 条结果</div>
+                    <div id="currentCategory">所有分类</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>深圳市德斯戈智能科技有限公司 &copy; 2025 | 内部专用工具，请勿外传</p>
+        </footer>
+    </div>
+
+    <script>
+        // 数据模型 - 根据Excel表格更新
+        const modelData = {
+            "Basler相机型号": {
+                "acA1280-60gm": "DSG3-130-60PM",
+                "acA1280-60gc": "DSG3-130-60PC",
+                "acA1300-60gm": "DSG3-130-60PM",
+                "acA1300-60gc": "DSG3-130-60PC",
+                "acA1300-60gmNIR": "DSG3-130-60PM",
+                "acA1600-60gm": "DSG3-190-60PM",
+                "acA1600-60gc": "DSG3-190-60PC",
+                "acA1920-25gm": "DSG3-200-25PM",
+                "acA1920-25gc": "DSG3-200-25PC",
+                "acA2000-50gm": "DSG3-220-50PM",
+                "acA2000-50gc": "DSG3-220-50PC",
+                "acA2040-25gm": "DSG3-410-25PM",
+                "acA2040-25gc": "DSG3-410-25PC",
+                "acA2040-25gmNIR": "DSG3-410-25PM",
+                "acA2500-14gm": "DSG3-500-14PM",
+                "acA2500-14gc": "DSG3-500-14PC",
+                "acA3800-10gm": "DSG3-1000-10PM",
+                "acA3800-10gc": "DSG3-1000-10PC",
+                "acA640-121gm": "DSG3-32-121PM",
+                "acA640-300gm": "DSG3-30-300PM",
+                "acA640-300gc": "DSG3-30-300PC",
+                "acA720-290gm": "DSG3-38-290PM",
+                "acA720-290gc": "DSG3-38-290PC",
+                "acA800-200gm": "DSG3-48-200PM",
+                "acA800-200gc": "DSG3-48-200PC",
+                "acA1300-75gm": "DSG3-130-75PM",
+                "acA1300-75gc": "DSG3-130-75PC",
+                "acA1440-73gm": "DSG3-150-73PM",
+                "acA1440-73gc": "DSG3-150-73PC",
+                "acA1920-40gm": "DSG3-230-40PM",
+                "acA1920-40gc": "DSG3-230-40PC",
+                "acA1920-48gm": "DSG3-230-48PM",
+                "acA1920-48gc": "DSG3-230-48PC",
+                "acA1920-50gm": "DSG3-230-50PM",
+                "acA1920-50gc": "DSG3-230-50PC",
+                "acA2040-35gm": "DSG3-310-35PM",
+                "acA2040-35gc": "DSG3-310-35PC",
+                "acA2440-20gm": "DSG3-503-20PM",
+                "acA2440-20gc": "DSG3-503-20PC",
+                "acA2500-20gm": "DSG3-530-20PM",
+                "acA2500-20gc": "DSG3-530-20PC",
+                "acA3088-16gm": "DSG3-630-16PM",
+                "acA3088-16gc": "DSG3-630-16PC",
+                "acA4024-8gm": "DSG3-1220-8PM",
+                "acA4024-8gc": "DSG3-1220-8PC",
+                "acA5472-5gm": "DSG3-2000-5PM",
+                "acA5472-5gc": "DSG3-2000-5PC",
+                "acA4096-11gm": "DSG3-880-11PM",
+                "acA4096-11gc": "DSG3-880-11PC",
+                "acA4112-8gm": "DSG3-1230-8PM",
+                "acA4112-8gc": "DSG3-1230-8PC"
+            },
+            "大恒相机型号": {
+                "MER2-041-32GM": "DSG1-41-32PM",
+                "MER2-041-32GC": "DSG1-41-32PC",
+                "MER2-051-12GM": "DSG1-51-12PM",
+                "MER2-051-12GC": "DSG1-51-12PC",
+                "MER-203-30GM-P-L": "DSG1-203-30PM",
+                "MER-203-30GC-P-L": "DSG1-203-30PC",
+                "MER-231-41GM": "DSG1-231-41PM",
+                "MER-231-41GC": "DSG1-231-41PC",
+                "MER-500-14GM": "DSG1-500-14PM",
+                "MER-500-14GC": "DSG1-500-14PC",
+                "MER2-503-23GM-P": "DSG1-503-23PM",
+                "MER2-503-23GC-P": "DSG1-503-23PC",
+                "MER-1220-9GM-P": "DSG1-1220-9PM",
+                "MER-1220-9GC-P": "DSG1-1220-9PC",
+                "ME2P-1230-23U3M": "DSG1-1230-23UM",
+                "ME2P-1230-23U3C": "DSG1-1230-23UC",
+                "MER2-2000-6GM": "DSG1-2000-6PM",
+                "MER2-2000-6GC": "DSG1-2000-6PC",
+                "ME2P-2621-15U3M": "DSG1-2621-15UM",
+                "ME2P-2621-15U3C": "DSG1-2621-15UC"
+            },
+            "视清远心镜头型号": {
+                "WWH10-108CTV3": "DSG21-Y10C-108-230",
+                "WWH15-1028CTV3": "DSG21-Y15C-108-230",
+                "WWH40-108CTV3": "DSG21-Y40C-108-230",
+                "WWH05-110CT": "DSG21-Y05C-110-230",
+                "WWK03-110C-230": "DSG21-Y03C-110-230",
+                "WWK05-110-111V3": "DSG21-Y05-110-110",
+                "WWH05-110AT": "DSG21-Y05-110-230",
+                "WWH40-108ATV3": "DSG21-Y40-108-230",
+                "WWH40-63ATV3": "DSG21-Y40-63-230",
+                "WWH10-108ATV3": "DSG21-Y10-108-230",
+                "WWH30-65ATV2": "DSG21-Y30-65-230",
+                "WWK04-110-230": "DSG21-Y4-110-230",
+                "DTCM110-42": "DSG21-SY3.95-118-100",
+                "WWH20-108ATV3": "DSG21-Y20-108-230",
+                "WWK20-110-111": "DSG21-Y20-110-110",
+                "WWK15-110C-111-G": "DSG21-Y15C-110-110",
+                "WWK10-110CP-111V3": "DSG21-Y10C-110-110",
+                "WWK06-110-111V3": "DSG21-Y06-110-110"
+            },
+            "德鸿远心镜头型号": {
+                "WTL110-04X23HR": "DSG22-Y04-110",
+                "WTL135-0.146X6": "DSG22-Y1.46-135",
+                "WTL180-1X20HR": "DSG22-Y10-180",
+                "WTL110-6X20G": "DSG22-Y60-110",
+                "WTL110-40X20HR": "DSG22-Y40-110",
+                "WTL100-2X20G-S1": "DSG22-Y20-100",
+                "DH110-2F34-DZ-0.8": "DSG22-Y20-110",
+                "DH435-014X31-23": "DSG22-Y1.4-435",
+                "DH150-04F28X": "DSG22-Y04-150"
+            },
+            "视清FA镜头型号": {
+                "MFA230-S35": "DSG21-F35-230",
+                "MFA230-S25": "DSG21-F25-230",
+                "MFA118-S25": "DSG21-F25-118",
+                "MFA118-S16": "DSG21-F16-118",
+                "MFA230-S12": "DSG21-F12-230",
+                "MFA118-S12": "DSG21-F12-118",
+                "MFA118-S30": "DSG21-F30-118",
+                "MFA110-H12": "DSG21-F12",
+                "MFA121-U18": "DSG21-F18-120",
+                "MFA121-U25": "DSG21-F25-120",
+                "MFA121-U35": "DSG21-F35-120",
+                "MFA121-U50": "DSG21-F50-120",
+                "MFA230-S08": "DSG21-F08-230",
+                "MFA230-S16": "DSG21-F16-230",
+                "MFA230-S50": "DSG21-F50-230",
+                "MFA230-H08": "DSG21-F08-110",
+                "MFA230-H12": "DSG21-F12-110",
+                "MFA230-H16": "DSG21-F16-110",
+                "MFA230-H25": "DSG21-F25-110",
+                "MFA230-H35": "DSG21-F35-110",
+                "MFA230-H50": "DSG21-F50-110",
+                "MFA121-U08": "DSG21-F08-120",
+                "MFA121-U12": "DSG21-F12-120",
+                "MFA121-U16": "DSG21-F16-120"
+            },
+            "同轴光源型号": {
+                "CC-100-W": "DSG11-C100-W",
+                "CC-80-W": "DSG11-C80-W",
+                "CC-80-IR": "DSG11-C80-IR",
+                "CC-60-B": "DSG11-C60-B",
+                "CC-60-WH": "DSG11-C60-WH",
+                "CC-60-W": "DSG11-C60-W",
+                "CC-50-B": "DSG11-C50-B",
+                "CC-40-W": "DSG11-C40-W"
+            },
+            "创视环形光源型号": {
+     "CR-2575-W": "DSG11-R2575-W",
+    "CR-2575-B": "DSG11-R2575-B",
+    "CR-2575-R": "DSG11-R2575-R",
+    "CR-3475-W": "DSG11-R3475-W",
+    "CR-3475-B": "DSG11-R3475-B",
+    "CR-3475-R": "DSG11-R3475-R",
+    "CR-4090-W": "DSG11-R4090-W",
+    "CR-4090-B": "DSG11-R4090-B",
+    "CR-4090-R": "DSG11-R4090-R",
+    "CR-4265-W": "DSG11-R4265-W",
+    "CR-4265-B": "DSG11-R4265-B",
+    "CR-4265-R": "DSG11-R4265-R",
+    "CR-5015-W": "DSG11-R5015-W",
+    "CR-5015-B": "DSG11-R5015-B",
+    "CR-5015-R": "DSG11-R5015-R",
+    "CR-5030-W": "DSG11-R5030-W",
+    "CR-5030-B": "DSG11-R5030-B",
+    "CR-5030-R": "DSG11-R5030-R",
+    "CR-5045-W": "DSG11-R5045-W",
+    "CR-5045-B": "DSG11-R5045-B",
+    "CR-5045-R": "DSG11-R5045-R",
+    "CR-5260-W": "DSG11-R5260-W",
+    "CR-5260-B": "DSG11-R5260-B",
+    "CR-5260-R": "DSG11-R5260-R",
+    "CR-5390-W": "DSG11-R5390-W",
+    "CR-5390-B": "DSG11-R5390-B",
+    "CR-5390-R": "DSG11-R5390-R",
+    "CR-5480-W": "DSG11-R5480-W",
+    "CR-5480-B": "DSG11-R5480-B",
+    "CR-5480-R": "DSG11-R5480-R",
+    "CR-6000-W": "DSG11-R6000-W",
+    "CR-6000-B": "DSG11-R6000-B",
+    "CR-6000-R": "DSG11-R6000-R",
+    "CR-6030-W": "DSG11-R6030-W",
+    "CR-6030-B": "DSG11-R6030-B",
+    "CR-6030-R": "DSG11-R6030-R",
+    "CR-6060-W": "DSG11-R6060-W",
+    "CR-6060-B": "DSG11-R6060-B",
+    "CR-6060-R": "DSG11-R6060-R",
+    "CR-6390-W": "DSG11-R6390-W",
+    "CR-6390-B": "DSG11-R6390-B",
+    "CR-6390-R": "DSG11-R6390-R",
+    "CR-7390-W": "DSG11-R7390-W",
+    "CR-7390-B": "DSG11-R7390-B",
+    "CR-7390-R": "DSG11-R7390-R",
+    "CR-7430-W": "DSG11-R7430-W",
+    "CR-7430-B": "DSG11-R7430-B",
+    "CR-7430-R": "DSG11-R7430-R",
+    "CR-7460-W": "DSG11-R7460-W",
+    "CR-7460-B": "DSG11-R7460-B",
+    "CR-7460-R": "DSG11-R7460-R",
+    "CR-9030-W": "DSG11-R9030-W",
+    "CR-9030-B": "DSG11-R9030-B",
+    "CR-9030-R": "DSG11-R9030-R",
+    "CR-9045-W": "DSG11-R9045-W",
+    "CR-9045-B": "DSG11-R9045-B",
+    "CR-9045-R": "DSG11-R9045-R",
+    "CR-9070-W": "DSG11-R9070-W",
+    "CR-9070-B": "DSG11-R9070-B",
+    "CR-9070-R": "DSG11-R9070-R",
+    "CR-9080-W": "DSG11-R9080-W",
+    "CR-9080-B": "DSG11-R9080-B",
+    "CR-9080-R": "DSG11-R9080-R",
+    "CR-9600-W": "DSG11-R9600-W",
+    "CR-9600-B": "DSG11-R9600-B",
+    "CR-9600-R": "DSG11-R9600-R",
+    "CR-10090-W": "DSG11-R10090-W",
+    "CR-10090-B": "DSG11-R10090-B",
+    "CR-10090-R": "DSG11-R10090-R",
+    "CR-10570-W": "DSG11-R10570-W",
+    "CR-10570-B": "DSG11-R10570-B",
+    "CR-10570-R": "DSG11-R10570-R",
+    "CR-11600-W": "DSG11-R11600-W",
+    "CR-11600-B": "DSG11-R11600-B",
+    "CR-11600-R": "DSG11-R11600-R",
+    "CR-12030-W": "DSG11-R12030-W",
+    "CR-12030-B": "DSG11-R12030-B",
+    "CR-12030-R": "DSG11-R12030-R",
+    "CR-12050-W": "DSG11-R12050-W",
+    "CR-12050-B": "DSG11-R12050-B",
+    "CR-12050-R": "DSG11-R12050-R",
+    "CR-12060-W": "DSG11-R12060-W",
+    "CR-12060-B": "DSG11-R12060-B",
+    "CR-12060-R": "DSG11-R12060-R",
+    "CR-12070-W": "DSG11-R12070-W",
+    "CR-12070-B": "DSG11-R12070-B",
+    "CR-12070-R": "DSG11-R12070-R",
+    "CR-12080-W": "DSG11-R12080-W",
+    "CR-12080-B": "DSG11-R12080-B",
+    "CR-12080-R": "DSG11-R12080-R",
+    "CR-12090-W": "DSG11-R12090-W",
+    "CR-12090-B": "DSG11-R12090-B",
+    "CR-12090-R": "DSG11-R12090-R",
+    "CR-13220-W": "DSG11-R13220-W",
+    "CR-13220-B": "DSG11-R13220-B",
+    "CR-13220-R": "DSG11-R13220-R",
+    "CR-14600-W": "DSG11-R14600-W",
+    "CR-14600-B": "DSG11-R14600-B",
+    "CR-14600-R": "DSG11-R14600-R",
+    "CR-15030-W": "DSG11-R15030-W",
+    "CR-15030-B": "DSG11-R15030-B",
+    "CR-15030-R": "DSG11-R15030-R",
+    "CR-15060-W": "DSG11-R15060-W",
+    "CR-15060-B": "DSG11-R15060-B",
+    "CR-15060-R": "DSG11-R15060-R",
+    "CR-15090-W": "DSG11-R15090-W",
+    "CR-15090-B": "DSG11-R15090-B",
+    "CR-15090-R": "DSG11-R15090-R",
+    "CR-17020-W": "DSG11-R17020-W",
+    "CR-17020-B": "DSG11-R17020-B",
+    "CR-17020-R": "DSG11-R17020-R",
+    "CR-18030-W": "DSG11-R18030-W",
+    "CR-18030-B": "DSG11-R18030-B",
+    "CR-18030-R": "DSG11-R18030-R",
+    "CR-18060-W": "DSG11-R18060-W",
+    "CR-18060-B": "DSG11-R18060-B",
+    "CR-18060-R": "DSG11-R18060-R",
+    "CR-18090-W": "DSG11-R18090-W",
+    "CR-18090-B": "DSG11-R18090-B",
+    "CR-18090-R": "DSG11-R18090-R",
+    "CR-20820-W": "DSG11-R20820-W",
+    "CR-20820-B": "DSG11-R20820-B",
+    "CR-20820-R": "DSG11-R20820-R",
+    "CR-26060-W": "DSG11-R26060-W",
+    "CR-26060-B": "DSG11-R26060-B",
+    "CR-26060-R": "DSG11-R26060-R",
+    "CR-27220-W": "DSG11-R27220-W",
+    "CR-27220-B": "DSG11-R27220-B",
+    "CR-27220-R": "DSG11-R27220-R",
+    "CR-35030-W": "DSG11-R35030-W",
+    "CR-35030-B": "DSG11-R35030-B",
+    "CR-35030-R": "DSG11-R35030-R"
+            },
+ "创视环形无影光光源型号": {
+            "CSR-116-R": "DSG11-RS116-R",
+            "CSR-132-R": "DSG11-RS132-R",
+            "CSR-166-R": "DSG11-RS166-R",
+            "CSR-196-R": "DSG11-RS196-R",
+            "CSR-116-W": "DSG11-RS116-W",
+            "CSR-132-W": "DSG11-RS132-W",
+            "CSR-166-W": "DSG11-RS166-W",
+            "CSR-196-W": "DSG11-RS196-W",
+            "CSR-116-B": "DSG11-RS116-B",
+            "CSR-132-B": "DSG11-RS132-B",
+            "CSR-166-B": "DSG11-RS166-B",
+            "CSR-196-B": "DSG11-RS196-B"
+ },
+ "创视条形光源型号": {
+                "CB-8014-UV": "DSG11-L8014-UV",
+                "CB-5016-W": "DSG11-L5016-W",
+                "CB-5034-B": "DSG11-L5034-B",
+                "CB-5034-W": "DSG11-L5034-W",
+                "CB-10034-UV": "DSG11-L10034-UV",
+                "CBF-5814-WH": "DSG11-LF5814-WH",
+                "CB-10022-W": "DSG11-L10022-W"
+            },
+"创视条形光CB-16系列": {
+                "CB-5016-W/B/R": "DSG11-L5016-W/B/R",
+                "CB-10016-W/B/R": "DSG11-L10016-W/B/R",
+                "CB-15016-W/B/R": "DSG11-L15016-W/B/R",
+                "CB-20016-W/B/R": "DSG11-L20016-W/B/R",
+                "CB-25016-W/B/R": "DSG11-L25016-W/B/R",
+                "CB-30016-W/B/R": "DSG11-L30016-W/B/R",
+                "CB-35016-W/B/R": "DSG11-L35016-W/B/R",
+                "CB-40016-W/B/R": "DSG11-L40016-W/B/R",
+                "CB-45016-W/B/R": "DSG11-L45016-W/B/R",
+                "CB-50016-W/B/R": "DSG11-L50016-W/B/R"
+            },
+            "创视条形光CB-30系列": {
+                "CB-5030-W/B/R": "DSG11-L5030-W/B/R",
+                "CB-10030-W/B/R": "DSG11-L10030-W/B/R",
+                "CB-15030-W/B/R": "DSG11-L15030-W/B/R",
+                "CB-20030-W/B/R": "DSG11-L20030-W/B/R",
+                "CB-25030-W/B/R": "DSG11-L25030-W/B/R",
+                "CB-30030-W/B/R": "DSG11-L30030-W/B/R",
+                "CB-35030-W/B/R": "DSG11-L35030-W/B/R",
+                "CB-40030-W/B/R": "DSG11-L40030-W/B/R",
+                "CB-45030-W/B/R": "DSG11-L45030-W/B/R",
+                "CB-50030-W/B/R": "DSG11-L50030-W/B/R"
+            },
+            "创视条形光CBF-16系列": {
+                "CBF-5016-W/B/R": "DSG11-LF5016-W/B/R",
+                "CBF-10016-W/B/R": "DSG11-LF10016-W/B/R",
+                "CBF-15016-W/B/R": "DSG11-LF15016-W/B/R",
+                "CBF-20016-W/B/R": "DSG11-LF20016-W/B/R",
+                "CBF-25016-W/B/R": "DSG11-LF25016-W/B/R",
+                "CBF-30016-W/B/R": "DSG11-LF30016-W/B/R",
+                "CBF-35016-W/B/R": "DSG11-LF35016-W/B/R",
+                "CBF-40016-W/B/R": "DSG11-LF40016-W/B/R",
+                "CBF-45016-W/B/R": "DSG11-LF45016-W/B/R",
+                "CBF-50016-W/B/R": "DSG11-LF50016-W/B/R"
+            },
+            "创视条形光CBF-30系列": {
+                "CBF-5030-W/B/R": "DSG11-LF5030-W/B/R",
+                "CBF-10030-W/B/R": "DSG11-LF10030-W/B/R",
+                "CBF-15030-W/B/R": "DSG11-LF15030-W/B/R",
+                "CBF-20030-W/B/R": "DSG11-LF20030-W/B/R",
+                "CBF-25030-W/B/R": "DSG11-LF25030-W/B/R",
+                "CBF-30030-W/B/R": "DSG11-LF30030-W/B/R",
+                "CBF-35030-W/B/R": "DSG11-LF35030-W/B/R",
+                "CBF-40030-W/B/R": "DSG11-LF40030-W/B/R",
+                "CBF-45030-W/B/R": "DSG11-LF45030-W/B/R",
+                "CBF-50030-W/B/R": "DSG11-LF50030-W/B/R"
+            },
+            "创视同轴光": {
+                "CC-14-W/B/R": "DSG11-C14-W/B/R",
+                "CC-18-W/B/R": "DSG11-C18-W/B/R",
+                "CC-30-W/B/R": "DSG11-C30-W/B/R",
+                "CC-40-W/B/R": "DSG11-C40-W/B/R",
+                "CC-50-W/B/R": "DSG11-C50-W/B/R",
+                "CC-60-W/B/R": "DSG11-C60-W/B/R",
+                "CC-70-W/B/R": "DSG11-C70-W/B/R",
+                "CC-80-W/B/R": "DSG11-C80-W/B/R",
+                "CC-90-W/B/R": "DSG11-C90-W/B/R",
+                "CC-100-W/B/R": "DSG11-C100-W/B/R",
+                "CC-120-W/B/R": "DSG11-C120-W/B/R",
+                "CC-140-W/B/R": "DSG11-C140-W/B/R",
+                "CC-180-W/B/R": "DSG11-C180-W/B/R"
+            },
+            "创视面光": {
+                "CF-27-W/B/R": "DSG11-F27-W/B/R",
+                "CF-50-W/B/R": "DSG11-F50-W/B/R",
+                "CF-70-W/B/R": "DSG11-F70-W/B/R",
+                "CF-100-W/B/R": "DSG11-F100-W/B/R",
+                "CF-120-W/B/R": "DSG11-F120-W/B/R",
+                "CF-150-W/B/R": "DSG11-F150-W/B/R",
+                "CF-200-W/B/R": "DSG11-F200-W/B/R",
+                "CF-4828-W/B/R": "DSG11-F4828-W/B/R",
+                "CF-150100-W/B/R": "DSG11-F150100-W/B/R",
+                "CF-180150-W/B/R": "DSG11-F180150-W/B/R",
+                "CF-210160-W/B/R": "DSG11-F210160-W/B/R",
+                "CF-250150-W/B/R": "DSG11-F250150-W/B/R",
+                "CF-320240-W/B/R": "DSG11-F320240-W/B/R"
+            },
+            "创视平行面光": {
+                "CFP-27-W/B/R": "DSG11-FP27-W/B/R",
+                "CFP-50-W/B/R": "DSG11-FP50-W/B/R",
+                "CFP-70-W/B/R": "DSG11-FP70-W/B/R",
+                "CFP-100-W/B/R": "DSG11-FP100-W/B/R",
+                "CFP-120-W/B/R": "DSG11-FP120-W/B/R",
+                "CFP-150-W/B/R": "DSG11-FP150-W/B/R",
+                "CFP-200-W/B/R": "DSG11-FP200-W/B/R",
+                "CFP-4828-W/B/R": "DSG11-FP4828-W/B/R",
+                "CFP-150100-W/B/R": "DSG11-FP150100-W/B/R",
+                "CFP-180150-W/B/R": "DSG11-FP180150-W/B/R",
+                "CFP-210160-W/B/R": "DSG11-FP210160-W/B/R",
+                "CFP-250150-W/B/R": "DSG11-FP250150-W/B/R",
+                "CFP-320240-W/B/R": "DSG11-FP320240-W/B/R"
+            },
+            "创视开孔面光": {
+                "CFK-120-W/B/R": "DSG11-FK120-W/B/R",
+                "CFK-165-W/B/R": "DSG11-FK165-W/B/R",
+                "CFK-170-W/B/R": "DSG11-FK1170-W/B/R",
+                "CFK-200-W/B/R": "DSG11-FK200-W/B/R",
+                "CFK-300-W/B/R": "DSG11-FK300-W/B/R",
+                "CFK-308178-W/B/R": "DSG11-FK308178-W/B/R",
+                "CFK-400-W/B/R": "DSG11-FK400-W/B/R",
+                "CFK-480-W/B/R": "DSG11-FK480-W/B/R"
+            },
+            "创视平面无影光": {
+                "CSF-60-W/B/R": "DSG11-CCS60-W/B/R",
+                "CSF-74-W/B/R": "DSG11-CCS74-W/B/R",
+                "CSF-116-W/B/R": "DSG11-CCS116-W/B/R",
+                "CSF-160-W/B/R": "DSG11-CCS160-W/B/R"
+            },
+            "创视圆顶光": {
+                "CD-70-W/B/R": "DSG11-YD70-W/B/R",
+                "CD-116-W/B/R": "DSG11-YD116-W/B/R",
+                "CD-175-W/B/R": "DSG11-YD175-W/B/R",
+                "CD-198-W/B/R": "DSG11-YD198-W/B/R",
+                "CD-260-W/B/R": "DSG11-YD260-W/B/R",
+                "CD-325-W/B/R": "DSG11-YD325-W/B/R"
+            },
+            "创视圆形无影光": {
+                "CFR-50-W/B/R": "DSG11-CFR50-W/B/R",
+                "CFR-70-W/B/R": "DSG11-CFR70-W/B/R",
+                "CFR-90-W/B/R": "DSG11-CFR90-W/B/R",
+                "CFR-115-W/B/R": "DSG11-CFR115-W/B/R",
+                "CFR-140-W/B/R": "DSG11-CFR140-W/B/R",
+                "CFR-160-W/B/R": "DSG11-CFR160-W/B/R",
+                "CFR-210-W/B/R": "DSG11-CFR210-W/B/R"
+            },
+            "创视方形无影光": {
+                "CFQ-48-W/B/R": "DSG11-CFQ48-W/B/R",
+                "CFQ-75-W/B/R": "DSG11-CFQ75-W/B/R",
+                "CFQ-96-W/B/R": "DSG11-CFQ96-W/B/R",
+                "CFQ-120-W/B/R": "DSG11-CFQ120-W/B/R",
+                "CFQ-10844-W/B/R": "DSG11-CFQ10844-W/B/R"
+            },
+            "创视方顶光": {
+                "CFD-60-W/B/R": "DSG11-CFD60-W/B/R",
+                "CFD-76-W/B/R": "DSG11-CFD76-W/B/R",
+                "CFD-97-W/B/R": "DSG11-CFD97-W/B/R",
+                "CFD-121-W/B/R": "DSG11-CFD121-W/B/R"
+            },
+            "创视隧道光": {
+                "CLD-5031-W/B/R": "DSG11-YLD5031-W/B/R",
+                "CLD-150-W/B/R": "DSG11-YLD150-W/B/R",
+                "CLD-190-W/B/R": "DSG11-YLD190-W/B/R",
+                "CLD-289-W/B/R": "DSG11-YLD289-W/B/R"
+            },
+            "创视点光": {
+                "CP2-8-3-W/B/R": "DSG11-D2-8-3-W/B/R"
+            },
+
+  "庆南同轴光源型号": {
+                "QN-C60-R": "DSG12-C60-R",
+                "QN-C50-R": "DSG12-C50-W"
+            },
+          
+            "庆南环形光源型号": {
+                "QN-R10000-WH": "DSG12-R10000-WH",
+                "QN-R12030-WH": "DSG12-R12030-WH",
+                "QN-R5260-WBS": "DSG12-R5260-WBS",
+                "QN-R5015-W": "DSG12-R5015-W",
+                "QN-R9030-WH": "DSG12-R9030-WH",
+                "QN-R5390-WBS": "DSG12-R5390-WBS",
+                "QN-R4090-WH": "DSG12-R4090-WH",
+                "QN-R7430-W2F": "DSG12-R7430-W2F"
+            },
+"庆南条形光源型号": {
+                "QN-B10034-WH": "DSG12-L10034-WH"
+            },
+            "康视达环形光源型号": {
+                "CST-RS9600-B": "DSG13-R9600-B",
+                "CST-HRS116-W": "DSG13-RS116-W",
+                "CST-RS9030-B": "DSG13-R9030-B",
+                "CST-RS10090-B": "DSG13-R10090-B",
+                "CST-RS7430-UV": "DSG13-R7430-UV"
+            },
+  "康视达同轴光源型号": {
+                "CST-COS40-W-ZT": "DSG13-C40-W",
+                "CST-COS30-W-ZT": "DSG13-C30-W"
+            },
+           
+            
+            "康视达条形光源型号": {
+                "CST-2BD14738-B": "DSG13-L14738-B",
+                "CST-2BD5738-B": "DSG13-L5738-B",
+                "CST-2BS14738-W": "DSG13-L14738-W"
+            },
+            "隧道光光源型号": {
+                "CST-ARS175145-W": "DSG13-YLD175145-W"
+            },
+            "圆顶光源型号": {
+                "CD-116-W": "DSG11-YD116-W"
+            },
+            "创视控制器型号": {
+                "SD2-24W36-2T": "DSG11-S2436-2",
+                "SD2-24W64-4T": "DSG11-S2464-4",
+                "SD2-24W124-4T": "DSG11-S24124-4",
+                "SD2-24W200-4T": "DSG11-S24200-4",
+                "SD-24W200-4T": "DSG11-S24200-4",
+                "SP-24W90-2T": "DSG11-S2490-2P",
+                "SP-24W124-4T": "DSG11-S24124-4P"
+            },
+            "优实泰控制器控制器型号": {
+                "UST-DPGSH04CH-5V&24V": "DSG-16-S24200-4"
+            },
+            "大恒相机（8pin）网线型号": {
+                "CXY-RJ45-RJ45-1.5": "DSG1-TD1.5M",
+                "CXY-RJ45-RJ45-03": "DSG1-TD3M",
+                "CXY-RJ45-RJ45-05": "DSG1-TD5M",
+                "CXY-RJ45-RJ45-15": "DSG1-TD15M"
+            },
+            "大恒相机（8pin）IO线型号": {
+                "HR25-7TP-8S-3M": "DSG1-IO3M",
+                "HR25-7TP-8S-5M": "DSG1-IO5M"
+            },
+            "大恒相机U3线型号": {
+                "U3 Micro-B/S to A 3m HighFlex AOC": "DSG1-U33M"
+            },
+            "海康、奥普特、小黄、basler（6pin）网线型号": {
+                "CXY-RJ45-RJ45-1.5": "DSG0-TD1.5M",
+                "CXY-RJ45-RJ45-03": "DSG0-TD3M",
+                "CXY-RJ45-RJ45-05": "DSG0-TD5M",
+                "CXY-RJ45-RJ45-15": "DSG0-TD15M"
+            },
+            "海康、奥普特、小黄、basler（6pin）IO线型号(6pin)": {
+                "CXY-POWER-IO-1.5M": "DSG0-IO1.5M",
+                "CXY-POWER-IO-5M": "DSG0-IO5M",
+                "CXY-POWER-IO-10M": "DSG0-IO10M"
+            },
+            "智能相机、读码器网线型号(带R是90°弯头)": {
+                "CXY-84901-2001-05-R": "DSG0-TD5MR",
+                "CXY-84901-2001-05": "DSG0-TD5M"
+            },
+            "智能相机、读码器IO线型号(带R是90°弯头)": {
+                "CXY-PWRIO-05-R": "DSG0-IO5MR",
+                "CXY-PWRIO-05": "DSG0-IO5M"
+            },
+            "光源延长线型号": {
+                "CSL-SM3L5": "DSG-8D-5M"
+            }
+        };
+
+        // 相机详细信息（根据Excel表格添加）
+        const cameraDetails = {
+            // Basler相机型号
+            "acA1280-60gm": {快门: "卷帘", 帧率: "60", 类型: "黑白", 分辨率: "1282*1026"},
+            "acA1280-60gc": {快门: "卷帘", 帧率: "60", 类型: "彩色", 分辨率: "1280*1024"},
+            "acA1300-60gm": {快门: "全局/卷帘", 帧率: "60", 类型: "黑白", 分辨率: "1282*1026"},
+            "acA1300-60gc": {快门: "全局/卷帘", 帧率: "60", 类型: "彩色", 分辨率: "1280*1024"},
+            "acA1300-60gmNIR": {快门: "全局/卷帘", 帧率: "60", 类型: "黑白", 分辨率: "1282*1026"},
+            "acA1600-60gm": {快门: "全局/卷帘", 帧率: "60", 类型: "黑白", 分辨率: "1602*1202"},
+            "acA1600-60gc": {快门: "全局/卷帘", 帧率: "60", 类型: "彩色", 分辨率: "1600*1200"},
+            "acA1920-25gm": {快门: "卷帘", 帧率: "25", 类型: "黑白", 分辨率: "1920*1080"},
+            "acA1920-25gc": {快门: "卷帘", 帧率: "25", 类型: "彩色", 分辨率: "1920*1080"},
+            "acA2000-50gm": {快门: "全局", 帧率: "50", 类型: "黑白", 分辨率: "2048*1088"},
+            "acA2000-50gc": {快门: "全局", 帧率: "50", 类型: "彩色", 分辨率: "2046*1086"},
+            "acA2040-25gm": {快门: "全局", 帧率: "25", 类型: "黑白", 分辨率: "2048*2048"},
+            "acA2040-25gc": {快门: "全局", 帧率: "25", 类型: "彩色", 分辨率: "2046*2046"},
+            "acA2040-25gmNIR": {快门: "全局", 帧率: "25", 类型: "黑白", 分辨率: "2048*2048"},
+            "acA2500-14gm": {快门: "卷帘", 帧率: "14", 类型: "黑白", 分辨率: "2592*1942"},
+            "acA2500-14gc": {快门: "卷帘", 帧率: "14", 类型: "彩色", 分辨率: "2592*1942"},
+            "acA3800-10gm": {快门: "卷帘", 帧率: "10", 类型: "黑白", 分辨率: "3840*2748"},
+            "acA3800-10gc": {快门: "卷帘", 帧率: "10", 类型: "彩色", 分辨率: "3840*2748"},
+            "acA640-121gm": {快门: "全局", 帧率: "121", 类型: "黑白", 分辨率: "659*494"},
+            "acA640-300gm": {快门: "全局", 帧率: "300", 类型: "黑白", 分辨率: "640*512"},
+            "acA640-300gc": {快门: "全局", 帧率: "300", 类型: "彩色", 分辨率: "640*512"},
+            "acA720-290gm": {快门: "全局", 帧率: "290", 类型: "黑白", 分辨率: "720*540"},
+            "acA720-290gc": {快门: "全局", 帧率: "290", 类型: "彩色", 分辨率: "720*540"},
+            "acA800-200gm": {快门: "全局", 帧率: "200", 类型: "黑白", 分辨率: "800*600"},
+            "acA800-200gc": {快门: "全局", 帧率: "200", 类型: "彩色", 分辨率: "800*600"},
+            "acA1300-75gm": {快门: "全局", 帧率: "75", 类型: "黑白", 分辨率: "1280*1024"},
+            "acA1300-75gc": {快门: "全局", 帧率: "75", 类型: "彩色", 分辨率: "1280*1024"},
+            "acA1440-73gm": {快门: "全局", 帧率: "73", 类型: "黑白", 分辨率: "1440*1080"},
+            "acA1440-73gc": {快门: "全局", 帧率: "73", 类型: "彩色", 分辨率: "1440*1080"},
+            "acA1920-40gm": {快门: "全局", 帧率: "40", 类型: "黑白", 分辨率: "1920*1200"},
+            "acA1920-40gc": {快门: "全局", 帧率: "40", 类型: "彩色", 分辨率: "1920*1200"},
+            "acA1920-48gm": {快门: "全局", 帧率: "48", 类型: "黑白", 分辨率: "1920*1200"},
+            "acA1920-48gc": {快门: "全局", 帧率: "48", 类型: "彩色", 分辨率: "1920*1200"},
+            "acA1920-50gm": {快门: "全局", 帧率: "50", 类型: "黑白", 分辨率: "1920*1200"},
+            "acA1920-50gc": {快门: "全局", 帧率: "50", 类型: "彩色", 分辨率: "1920*1200"},
+            "acA2040-35gm": {快门: "全局", 帧率: "35", 类型: "黑白", 分辨率: "2048*1536"},
+            "acA2040-35gc": {快门: "全局", 帧率: "35", 类型: "彩色", 分辨率: "2048*1536"},
+            "acA2440-20gm": {快门: "全局", 帧率: "20", 类型: "黑白", 分辨率: "2448*2048"},
+            "acA2440-20gc": {快门: "全局", 帧率: "20", 类型: "彩色", 分辨率: "2448*2048"},
+            "acA2500-20gm": {快门: "全局", 帧率: "20", 类型: "黑白", 分辨率: "2592*2048"},
+            "acA2500-20gc": {快门: "全局", 帧率: "20", 类型: "彩色", 分辨率: "2592*2048"},
+            "acA3088-16gm": {快门: "卷帘", 帧率: "16", 类型: "黑白", 分辨率: "3036*2064"},
+            "acA3088-16gc": {快门: "卷帘", 帧率: "16", 类型: "彩色", 分辨率: "3036*2064"},
+            "acA4024-8gm": {快门: "卷帘", 帧率: "8", 类型: "黑白", 分辨率: "4024*3036"},
+            "acA4024-8gc": {快门: "卷帘", 帧率: "8", 类型: "彩色", 分辨率: "4024*3036"},
+            "acA5472-5gm": {快门: "卷帘", 帧率: "5", 类型: "黑白", 分辨率: "5472*3648"},
+            "acA5472-5gc": {快门: "卷帘", 帧率: "5", 类型: "彩色", 分辨率: "5472*3648"},
+            "acA4096-11gm": {快门: "全局", 帧率: "11", 类型: "黑白", 分辨率: "4096*2160"},
+            "acA4096-11gc": {快门: "全局", 帧率: "11", 类型: "彩色", 分辨率: "4096*2161"},
+            "acA4112-8gm": {快门: "全局", 帧率: "8", 类型: "黑白", 分辨率: "4096*3000"},
+            "acA4112-8gc": {快门: "全局", 帧率: "8", 类型: "彩色", 分辨率: "4096*3000"},
+            
+            // 大恒相机型号
+            "MER2-041-32GM": {快门: "全局", 帧率: "32", 类型: "黑白"},
+            "MER2-041-32GC": {快门: "全局", 帧率: "32", 类型: "彩色"},
+            "MER2-051-12GM": {快门: "全局", 帧率: "12", 类型: "黑白"},
+            "MER2-051-12GC": {快门: "全局", 帧率: "12", 类型: "彩色"},
+            "MER-203-30GM-P-L": {快门: "卷帘", 帧率: "30", 类型: "黑白"},
+            "MER-203-30GC-P-L": {快门: "卷帘", 帧率: "30", 类型: "彩色"},
+            "MER-231-41GM": {快门: "全局", 帧率: "41", 类型: "黑白"},
+            "MER-231-41GC": {快门: "全局", 帧率: "41", 类型: "彩色"},
+            "MER-500-14GM": {快门: "卷帘", 帧率: "14", 类型: "黑白"},
+            "MER-500-14GC": {快门: "卷帘", 帧率: "14", 类型: "彩色"},
+            "MER2-503-23GM-P": {快门: "全局", 帧率: "23", 类型: "黑白"},
+            "MER2-503-23GC-P": {快门: "全局", 帧率: "23", 类型: "彩色"},
+            "MER-1220-9GM-P": {快门: "卷帘", 帧率: "9", 类型: "黑白"},
+            "MER-1220-9GC-P": {快门: "卷帘", 帧率: "9", 类型: "彩色"},
+            "ME2P-1230-23U3M": {快门: "全局", 帧率: "23", 类型: "黑白"},
+            "ME2P-1230-23U3C": {快门: "全局", 帧率: "23", 类型: "彩色"},
+            "MER2-2000-6GM": {快门: "卷帘", 帧率: "6", 类型: "黑白"},
+            "MER2-2000-6GC": {快门: "卷帘", 帧率: "6", 类型: "彩色"},
+            "ME2P-2621-15U3M": {快门: "全局", 帧率: "15", 类型: "黑白"},
+            "ME2P-2621-15U3C": {快门: "全局", 帧率: "15", 类型: "彩色"}
+                  
+        };
+// 光源详细信息（根据Excel表格添加）
+const lightingDetails = {
+    // 创视同轴光源型号
+    "CC-100-W": {尺寸: "Φ100mm", 颜色: "白色", 功率: "24W", 电压: "24V", 角度: "0°"},
+    "CC-80-W": {尺寸: "Φ80mm", 颜色: "白色", 功率: "24W", 电压: "24V", 角度: "0°"},
+    "CC-80-IR": {尺寸: "Φ80mm", 颜色: "红外", 功率: "24W", 电压: "24V", 角度: "0°"},
+    "CC-60-B": {尺寸: "Φ60mm", 颜色: "蓝色", 功率: "18W", 电压: "24V", 角度: "0°"},
+    "CC-60-WH": {尺寸: "Φ60mm", 颜色: "白色", 功率: "18W", 电压: "24V", 角度: "0°"},
+    "CC-60-W": {尺寸: "Φ60mm", 颜色: "白色", 功率: "18W", 电压: "24V", 角度: "0°"},
+    "CC-50-B": {尺寸: "Φ50mm", 颜色: "蓝色", 功率: "18W", 电压: "24V", 角度: "0°"},
+    "CC-40-W": {尺寸: "Φ40mm", 颜色: "白色", 功率: "10W", 电压: "24V", 角度: "0°"},
+    
+    // 庆南同轴光源型号
+    "QN-C60-R": {尺寸: "Φ60mm", 颜色: "红色", 功率: "18W", 电压: "24V", 角度: "0°"},
+    "QN-C50-R": {尺寸: "Φ50mm", 颜色: "红色", 功率: "15W", 电压: "24V", 角度: "0°"},
+    
+    // 康视达同轴光源型号
+    "CST-COS40-W-ZT": {尺寸: "Φ40mm", 颜色: "白色", 功率: "10W", 电压: "24V", 角度: "0°"},
+    "CST-COS30-W-ZT": {尺寸: "Φ30mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "0°"},
+    
+    // 创视环形光源型号（示例部分）
+    "CR-2575-W": {尺寸: "Φ25/75mm", 颜色: "白色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+    "CR-2575-B": {尺寸: "Φ25/75mm", 颜色: "蓝色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+    "CR-2575-R": {尺寸: "Φ25/75mm", 颜色: "红色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+    "CR-3475-W": {尺寸: "Φ34/75mm", 颜色: "白色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+    "CR-3475-B": {尺寸: "Φ34/75mm", 颜色: "蓝色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+    "CR-3475-R": {尺寸: "Φ34/75mm", 颜色: "红色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+    "CR-4090-W": {尺寸: "Φ40/90mm", 颜色: "白色", 功率: "24W", 电压: "24V", 角度: "30°/60°"},
+    "CR-4090-B": {尺寸: "Φ40/90mm", 颜色: "蓝色", 功率: "24W", 电压: "24V", 角度: "30°/60°"},
+    "CR-4090-R": {尺寸: "Φ40/90mm", 颜色: "红色", 功率: "24W", 电压: "24V", 角度: "30°/60°"},
+    "CR-5015-W": {尺寸: "Φ50/150mm", 颜色: "白色", 功率: "30W", 电压: "24V", 角度: "15°/30°"},
+    "CR-5030-W": {尺寸: "Φ50/300mm", 颜色: "白色", 功率: "60W", 电压: "24V", 角度: "30°/60°"},
+    "CR-5045-W": {尺寸: "Φ50/450mm", 颜色: "白色", 功率: "90W", 电压: "24V", 角度: "45°/90°"},
+ "CR-2575-W": {尺寸: "Φ25/75mm", 颜色: "白色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CR-2575-B": {尺寸: "Φ25/75mm", 颜色: "蓝色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CR-2575-R": {尺寸: "Φ25/75mm", 颜色: "红色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CR-7460-W": {尺寸: "Φ74/60mm", 颜色: "白色", 功率: "10W", 电压: "24V", 角度: "30°/60°"},
+            "CR-9070-W": {尺寸: "Φ90/70mm", 颜色: "白色", 功率: "12W", 电压: "24V", 角度: "30°/60°"},
+            "CR-12050-W": {尺寸: "Φ120/50mm", 颜色: "白色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CR-7430-WH": {尺寸: "Φ74/30mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CR-9030-W": {尺寸: "Φ90/30mm", 颜色: "白色", 功率: "10W", 电压: "24V", 角度: "30°/60°"},
+            "CR-9030-WH": {尺寸: "Φ90/30mm", 颜色: "白色", 功率: "10W", 电压: "24V", 角度: "30°/60°"},
+            "CR-15060-W": {尺寸: "Φ150/60mm", 颜色: "白色", 功率: "20W", 电压: "24V", 角度: "30°/60°"},
+            "CR-15090-IR": {尺寸: "Φ150/90mm", 颜色: "红外", 功率: "25W", 电压: "24V", 角度: "30°/60°"},
+            "CR-5390-WH": {尺寸: "Φ53/90mm", 颜色: "白色", 功率: "10W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-116-W": {尺寸: "Φ116mm", 颜色: "白色", 功率: "12W", 电压: "24V", 角度: "30°/60°"},
+            "CR-5260-W": {尺寸: "Φ52/60mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CR-5030-W": {尺寸: "Φ50/30mm", 颜色: "白色", 功率: "6W", 电压: "24V", 角度: "30°/60°"},
+            "CR-4265-W": {尺寸: "Φ42/65mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CR-18030-R": {尺寸: "Φ180/30mm", 颜色: "红色", 功率: "20W", 电压: "24V", 角度: "30°/60°"},
+            "CR-15030-B": {尺寸: "Φ150/30mm", 颜色: "蓝色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CR-6060-WH2": {尺寸: "Φ60/60mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CR-5260-WH2": {尺寸: "Φ52/60mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CR-4265-WH": {尺寸: "Φ42/65mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+//  创视环形无影光光源型号
+           "CSR-80-W": {尺寸: "Φ80mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-80-B": {尺寸: "Φ80mm", 颜色: "蓝色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-80-R": {尺寸: "Φ80mm", 颜色: "红色", 功率: "8W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-116-W": {尺寸: "Φ116mm", 颜色: "白色", 功率: "12W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-116-B": {尺寸: "Φ116mm", 颜色: "蓝色", 功率: "12W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-116-R": {尺寸: "Φ116mm", 颜色: "红色", 功率: "12W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-132-W": {尺寸: "Φ132mm", 颜色: "白色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-132-B": {尺寸: "Φ132mm", 颜色: "蓝色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-132-R": {尺寸: "Φ132mm", 颜色: "红色", 功率: "15W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-166-W": {尺寸: "Φ166mm", 颜色: "白色", 功率: "20W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-166-B": {尺寸: "Φ166mm", 颜色: "蓝色", 功率: "20W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-166-R": {尺寸: "Φ166mm", 颜色: "红色", 功率: "20W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-196-W": {尺寸: "Φ196mm", 颜色: "白色", 功率: "25W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-196-B": {尺寸: "Φ196mm", 颜色: "蓝色", 功率: "25W", 电压: "24V", 角度: "30°/60°"},
+            "CSR-196-R": {尺寸: "Φ196mm", 颜色: "红色", 功率: "25W", 电压: "24V", 角度: "30°/60°"},
+   // 条形光系列
+            "CB-5016-W/B/R": {尺寸: "50mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-10016-W/B/R": {尺寸: "100mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-15016-W/B/R": { 尺寸: "150mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-20016-W/B/R": {尺寸: "200mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-25016-W/B/R": {尺寸: "250mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-30016-W/B/R": {尺寸: "300mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-35016-W/B/R": {尺寸: "350mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-40016-W/B/R": {尺寸: "400mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-45016-W/B/R": { 尺寸: "450mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-50016-W/B/R": {尺寸: "500mm16mm", 颜色: "白/蓝/红", 电压: "24V"},
+            
+            "CB-5030-W/B/R": { 尺寸: "50mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-10030-W/B/R": {尺寸: "100mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-15030-W/B/R": {尺寸: "150mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-20030-W/B/R": {尺寸: "200mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-25030-W/B/R": { 尺寸: "250mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-30030-W/B/R": { 尺寸: "300mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-35030-W/B/R": {尺寸: "350mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-40030-W/B/R": {尺寸: "400mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-45030-W/B/R": { 尺寸: "450mm 30mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CB-50030-W/B/R": { 尺寸: "500mm30mm", 颜色: "白/蓝/红", 电压: "24V"},
+
+            
+// 面光系列
+            "CF-27-W/B/R": {尺寸: "27mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-50-W/B/R": {尺寸: "50mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-70-W/B/R": {尺寸: "70mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-100-W/B/R": {尺寸: "100mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-120-W/B/R": {尺寸: "120mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-150-W/B/R": {尺寸: "150mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-200-W/B/R": {尺寸: "200mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-4828-W/B/R": {尺寸: "48×28mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-150100-W/B/R": {尺寸: "150×100mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-180150-W/B/R": {尺寸: "180×150mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-210160-W/B/R": {尺寸: "210×160mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-250150-W/B/R": {尺寸: "250×150mm", 颜色: "白/蓝/红", 电压: "24V"},
+            "CF-320240-W/B/R": {尺寸: "320×240mm", 颜色: "白/蓝/红", 电压: "24V"},
+            
+ // 点光系列
+            "CP2-8-3-W/B/R": {尺寸: "Φ8mm", 功率: "3W", 颜色: "白/蓝/红", 电压: "5V"},
+    // 庆南环形光源型号
+    "QN-R10000-WH": {尺寸: "Φ1000mm", 颜色: "白色", 功率: "300W", 电压: "24V", 角度: "60°"},
+    "QN-R12030-WH": {尺寸: "Φ120/300mm", 颜色: "白色", 功率: "90W", 电压: "24V", 角度: "30°/60°"},
+    "QN-R5260-WBS": {尺寸: "Φ52/60mm", 颜色: "白色/蓝色可选", 功率: "18W", 电压: "24V", 角度: "30°/60°"},
+    "QN-R5015-W": {尺寸: "Φ50/150mm", 颜色: "白色", 功率: "30W", 电压: "24V", 角度: "15°/30°"},
+    "QN-R9030-WH": {尺寸: "Φ90/300mm", 颜色: "白色", 功率: "90W", 电压: "24V", 角度: "30°/60°"},
+    "QN-R5390-WBS": {尺寸: "Φ53/90mm", 颜色: "白色/蓝色可选", 功率: "24W", 电压: "24V", 角度: "30°/60°"},
+    "QN-R4090-WH": {尺寸: "Φ40/90mm", 颜色: "白色", 功率: "24W", 电压: "24V", 角度: "30°/60°"},
+    "QN-R7430-W2F": {尺寸: "Φ74/300mm", 颜色: "白色双色温", 功率: "90W", 电压: "24V", 角度: "30°/60°"},
+    
+    // 康视达环形光源型号
+    "CST-RS9600-B": {尺寸: "Φ96mm", 颜色: "蓝色", 功率: "24W", 电压: "24V", 角度: "60°"},
+    "CST-HRS116-W": {尺寸: "Φ116mm", 颜色: "白色", 功率: "30W", 电压: "24V", 角度: "60°"},
+    "CST-RS9030-B": {尺寸: "Φ90/300mm", 颜色: "蓝色", 功率: "90W", 电压: "24V", 角度: "30°/60°"},
+    "CST-RS10090-B": {尺寸: "Φ100/900mm", 颜色: "蓝色", 功率: "270W", 电压: "24V", 角度: "30°/60°"},
+    "CST-RS7430-UV": {尺寸: "Φ74/300mm", 颜色: "紫外", 功率: "90W", 电压: "24V", 角度: "30°/60°"},
+    
+    // 创视条形光源型号
+    "CB-8014-UV": {尺寸: "80×14mm", 颜色: "紫外", 功率: "10W", 电压: "24V", 角度: "45°"},
+    "CB-5016-W": {尺寸: "50×16mm", 颜色: "白色", 功率: "8W", 电压: "24V", 角度: "45°"},
+    "CB-5034-B": {尺寸: "50×34mm", 颜色: "蓝色", 功率: "16W", 电压: "24V", 角度: "45°"},
+    "CB-5034-W": {尺寸: "50×34mm", 颜色: "白色", 功率: "16W", 电压: "24V", 角度: "45°"},
+    "CB-10034-UV": {尺寸: "100×34mm", 颜色: "紫外", 功率: "32W", 电压: "24V", 角度: "45°"},
+    "CBF-5814-WH": {尺寸: "58×14mm", 颜色: "白色高亮", 功率: "8W", 电压: "24V", 角度: "45°"},
+    "CB-10022-W": {尺寸: "100×22mm", 颜色: "白色", 功率: "20W", 电压: "24V", 角度: "45°"},
+    
+    // 庆南条形光源型号
+    "QN-B10034-WH": {尺寸: "100×34mm", 颜色: "白色", 功率: "32W", 电压: "24V", 角度: "45°"},
+    
+    // 康视达条形光源型号
+    "CST-2BD14738-B": {尺寸: "147×38mm", 颜色: "蓝色双排", 功率: "56W", 电压: "24V", 角度: "45°"},
+    "CST-2BD5738-B": {尺寸: "57×38mm", 颜色: "蓝色双排", 功率: "22W", 电压: "24V", 角度: "45°"},
+    "CST-2BS14738-W": {尺寸: "147×38mm", 颜色: "白色双排", 功率: "56W", 电压: "24V", 角度: "45°"},
+    
+    // 隧道光光源型号
+    "CST-ARS175145-W": {尺寸: "175×145mm", 颜色: "白色", 功率: "100W", 电压: "24V", 角度: "30°"},
+    
+    // 圆顶光源型号
+    "CD-116-W": {尺寸: "Φ116mm", 颜色: "白色", 功率: "30W", 电压: "24V", 角度: "穹顶"}
+};
+
+// 镜头详细信息（根据Excel表格添加）
+const lensDetails = {
+    // 视清远心镜头型号
+    "WWH10-108CTV3": {焦距: "10mm", 放大倍率: "0.108X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWH15-1028CTV3": {焦距: "15mm", 放大倍率: "0.1028X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWH40-108CTV3": {焦距: "40mm", 放大倍率: "0.108X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWH05-110CT": {焦距: "5mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWK03-110C-230": {焦距: "3mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWK05-110-111V3": {焦距: "5mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "WWH05-110AT": {焦距: "5mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWH40-108ATV3": {焦距: "40mm", 放大倍率: "0.108X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWH40-63ATV3": {焦距: "40mm", 放大倍率: "0.063X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWH10-108ATV3": {焦距: "10mm", 放大倍率: "0.108X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWH30-65ATV2": {焦距: "30mm", 放大倍率: "0.065X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWK04-110-230": {焦距: "4mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "DTCM110-42": {焦距: "42mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "100mm", 像圈: "1.1\""},
+    "WWH20-108ATV3": {焦距: "20mm", 放大倍率: "0.108X", 接口: "C口", 工作距离: "230mm", 像圈: "2/3\""},
+    "WWK20-110-111": {焦距: "20mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "WWK15-110C-111-G": {焦距: "15mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "WWK10-110CP-111V3": {焦距: "10mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "WWK06-110-111V3": {焦距: "6mm", 放大倍率: "0.110X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    
+    // 德鸿远心镜头型号
+    "WTL110-04X23HR": {焦距: "23mm", 放大倍率: "0.04X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "WTL135-0.146X6": {焦距: "6mm", 放大倍率: "0.146X", 接口: "C口", 工作距离: "135mm", 像圈: "2/3\""},
+    "WTL180-1X20HR": {焦距: "20mm", 放大倍率: "1X", 接口: "C口", 工作距离: "180mm", 像圈: "2/3\""},
+    "WTL110-6X20G": {焦距: "20mm", 放大倍率: "0.6X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "WTL110-40X20HR": {焦距: "20mm", 放大倍率: "0.40X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "WTL100-2X20G-S1": {焦距: "20mm", 放大倍率: "0.2X", 接口: "C口", 工作距离: "100mm", 像圈: "2/3\""},
+    "DH110-2F34-DZ-0.8": {焦距: "34mm", 放大倍率: "0.2X", 接口: "C口", 工作距离: "110mm", 像圈: "2/3\""},
+    "DH435-014X31-23": {焦距: "31mm", 放大倍率: "0.014X", 接口: "C口", 工作距离: "435mm", 像圈: "2/3\""},
+    "DH150-04F28X": {焦距: "28mm", 放大倍率: "0.04X", 接口: "C口", 工作距离: "150mm", 像圈: "2/3\""},
+    
+    // 视清FA镜头型号
+    "MFA230-S35": {焦距: "35mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA230-S25": {焦距: "25mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA118-S25": {焦距: "25mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA118-S16": {焦距: "16mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA118-S12": {焦距: "12mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA230-S12": {焦距: "12mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA118-S30": {焦距: "30mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA110-H12": {焦距: "12mm", 光圈: "F2.8", 接口: "C口", 像圈: "1/1.8\"", 类型: "定焦"},
+    "MFA121-U18": {焦距: "18mm", 光圈: "F2.8", 接口: "C口", 像圈: "1.2\"", 类型: "定焦"},
+    "MFA121-U25": {焦距: "25mm", 光圈: "F2.8", 接口: "C口", 像圈: "1.2\"", 类型: "定焦"},
+    "MFA121-U35": {焦距: "35mm", 光圈: "F2.8", 接口: "C口", 像圈: "1.2\"", 类型: "定焦"},
+    "MFA121-U50": {焦距: "50mm", 光圈: "F2.8", 接口: "C口", 像圈: "1.2\"", 类型: "定焦"},
+    "MFA230-S08": {焦距: "8mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA230-S16": {焦距: "16mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA230-S50": {焦距: "50mm", 光圈: "F2.8", 接口: "C口", 像圈: "2/3\"", 类型: "定焦"},
+    "MFA230-H08": {焦距: "8mm", 光圈: "F2.8", 接口: "C口", 像圈: "1/1.8\"", 类型: "定焦"},
+    "MFA230-H12": {焦距: "12mm", 光圈: "F2.8", 接口: "C口", 像圈: "1/1.8\"", 类型: "定焦"},
+    "MFA230-H16": {焦距: "16mm", 光圈: "F2.8", 接口: "C口", 像圈: "1/1.8\"", 类型: "定焦"},
+    "MFA230-H25": {焦距: "25mm", 光圈: "F2.8", 接口: "C口", 像圈: "1/1.8\"", 类型: "定焦"},
+    "MFA230-H35": {焦距: "35mm", 光圈: "F2.8", 接口: "C口", 像圈: "1/1.8\"", 类型: "定焦"},
+    "MFA230-H50": {焦距: "50mm", 光圈: "F2.8", 接口: "C口", 像圈: "1/1.8\"", 类型: "定焦"},
+    "MFA121-U08": {焦距: "8mm", 光圈: "F2.8", 接口: "C口", 像圈: "1.2\"", 类型: "定焦"},
+    "MFA121-U12": {焦距: "12mm", 光圈: "F2.8", 接口: "C口", 像圈: "1.2\"", 类型: "定焦"},
+    "MFA121-U16": {焦距: "16mm", 光圈: "F2.8", 接口: "C口", 像圈: "1.2\"", 类型: "定焦"}
+};
+
+// 控制器和线材详细信息
+const accessoryDetails = {
+    // 创视控制器型号
+    "SD2-24W36-2T": {输出: "2路", 功率: "36W", 电压: "24V", 电流: "1.5A/路", 控制方式: "数字"},
+    "SD2-24W64-4T": {输出: "4路", 功率: "64W", 电压: "24V", 电流: "0.67A/路", 控制方式: "数字"},
+    "SD2-24W124-4T": {输出: "4路", 功率: "124W", 电压: "24V", 电流: "1.29A/路", 控制方式: "数字"},
+    "SD2-24W200-4T": {输出: "4路", 功率: "200W", 电压: "24V", 电流: "2.08A/路", 控制方式: "数字"},
+    "SD-24W200-4T": {输出: "4路", 功率: "200W", 电压: "24V", 电流: "2.08A/路", 控制方式: "数字"},
+    "SP-24W90-2T": {输出: "2路", 功率: "90W", 电压: "24V", 电流: "1.875A/路", 控制方式: "频闪"},
+    "SP-24W124-4T": {输出: "4路", 功率: "124W", 电压: "24V", 电流: "1.29A/路", 控制方式: "频闪"},
+    
+    // 优实泰控制器型号
+    "UST-DPGSH04CH-5V&24V": {输出: "4路", 功率: "200W", 电压: "5V/24V", 电流: "2.08A/路", 控制方式: "PWM"},
+    
+    // 光源延长线型号
+    "CSL-SM3L5": {类型: "延长线", 长度: "5米", 接口: "8PIN", 电压: "24V", 线径: "0.5mm²"}
+};
+
+// 线材分类
+const cableCategories = [
+    "大恒相机（8pin）网线型号",
+    "大恒相机（8pin）IO线型号", 
+    "大恒相机U3线型号",
+    "海康、奥普特、小黄、basler（6pin）网线型号",
+    "海康、奥普特、小黄、basler（6pin）IO线型号(6pin)",
+    "智能相机、读码器网线型号(带R是90°弯头)",
+    "智能相机、读码器IO线型号(带R是90°弯头)",
+    "光源延长线型号"
+];
+
+// 光源分类
+const lightingCategories = [
+    "同轴光源型号",
+    "庆南同轴光源型号", 
+    "康视达同轴光源型号",
+    "创视环形光源型号",
+"创视环形无影光光源型号",
+  "庆南环形光源型号",
+    "康视达环形光源型号",
+    "创视条形光源型号",
+"创视面光",
+"创视同轴光",
+"创视条形光CBF-30系列",
+"创视条形光CBF-16系列",
+"创视条形光CB-30系列",
+"创视条形光CB-16系列",
+"创视点光",
+"创视隧道光",
+"创视方顶光",
+"创视圆形无影光",
+"创视圆顶光",
+"创视平面无影光",
+"创视开孔面光",
+"创视平行面光",
+"创视条形光源型号",
+    "庆南条形光源型号",
+    "康视达条形光源型号",
+    "隧道光光源型号",
+    "圆顶光源型号"
+];
+
+// 镜头分类
+const lensCategories = [
+    "视清远心镜头型号",
+    "德鸿远心镜头型号",
+    "视清FA镜头型号"
+];
+
+// 相机分类
+const cameraCategories = [
+    "Basler相机型号",
+    "大恒相机型号"
+];
+
+// 控制器分类
+const controllerCategories = [
+    "创视控制器型号",
+    "优实泰控制器控制器型号"
+];
+        // 初始化变量
+        let currentCategory = "全部";
+        let searchTerm = "";
+        let searchMode = "original"; // 'original' 或 'dsg'
+        let totalCount = 0;
+
+        // 计算总记录数
+        function calculateTotalCount() {
+            totalCount = 0;
+            for (const category in modelData) {
+                totalCount += Object.keys(modelData[category]).length;
+            }
+            document.getElementById('totalCount').textContent = totalCount;
+        }
+
+        // 渲染分类标签
+        function renderCategoryTags() {
+            const categoryList = document.getElementById('categoryList');
+            categoryList.innerHTML = '';
+            
+            // 添加"全部"标签
+            const allTag = document.createElement('div');
+            allTag.className = `category-tag ${currentCategory === "全部" ? "active" : ""}`;
+            allTag.textContent = "全部";
+            allTag.addEventListener('click', () => {
+                currentCategory = "全部";
+                renderCategoryTags();
+                performSearch();
+            });
+            categoryList.appendChild(allTag);
+            
+            // 添加其他分类标签
+            for (const category in modelData) {
+                const tag = document.createElement('div');
+                tag.className = `category-tag ${currentCategory === category ? "active" : ""}`;
+                tag.textContent = category;
+                tag.addEventListener('click', () => {
+                    currentCategory = category;
+                    renderCategoryTags();
+                    performSearch();
+                });
+                categoryList.appendChild(tag);
+            }
+        }
+
+        // 切换搜索模式
+        function switchSearchMode(mode) {
+            searchMode = mode;
+            
+            // 更新搜索模式选择器样式
+            const originalModeBtn = document.getElementById('searchModeOriginal');
+            const dsgModeBtn = document.getElementById('searchModeDSG');
+            
+            if (mode === 'original') {
+                originalModeBtn.classList.add('active');
+                dsgModeBtn.classList.remove('active');
+                document.getElementById('searchInput').placeholder = "请输入原型号，例如: MER2-041-32GM";
+                document.getElementById('searchHint').textContent = "输入原型号查询对应的DSG型号和产品分类";
+                document.getElementById('resultsTitle').textContent = "原型号 → DSG型号 搜索结果";
+            } else {
+                originalModeBtn.classList.remove('active');
+                dsgModeBtn.classList.add('active');
+                document.getElementById('searchInput').placeholder = "请输入DSG型号，例如: DSG1-41-32PM";
+                document.getElementById('searchHint').textContent = "输入DSG型号查询对应的原型号和产品分类";
+                document.getElementById('resultsTitle').textContent = "DSG型号 → 原型号 搜索结果";
+            }
+            
+            // 清空输入框并重新搜索
+            document.getElementById('searchInput').value = '';
+            searchTerm = '';
+            performSearch();
+        }
+
+        // 执行搜索
+        function performSearch() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultsCount = document.getElementById('resultsCount');
+            const currentCategoryElement = document.getElementById('currentCategory');
+            
+            // 清空结果容器
+            resultsContainer.innerHTML = '';
+            
+            // 设置当前分类显示
+            currentCategoryElement.textContent = currentCategory;
+            
+            // 如果没有搜索词且当前分类是"全部"，显示提示信息
+            if (!searchTerm && currentCategory === "全部") {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <i>🔍</i>
+                        <p>请输入型号开始搜索</p>
+                        <p>或点击上方分类标签查看特定分类的产品</p>
+                    </div>
+                `;
+                resultsCount.textContent = "0 条结果";
+                return;
+            }
+            
+            let results = [];
+            let matchCount = 0;
+            
+            // 确定要搜索的分类
+            const categoriesToSearch = currentCategory === "全部" ? Object.keys(modelData) : [currentCategory];
+            
+            // 遍历分类并搜索
+            for (const category of categoriesToSearch) {
+                const categoryModels = modelData[category];
+                
+                for (const [original, dsg] of Object.entries(categoryModels)) {
+                    let isMatch = false;
+                    
+                    if (searchMode === 'original') {
+                        // 原型号搜索模式：搜索原型号
+                        if (!searchTerm || original.toLowerCase().includes(searchTerm.toLowerCase())) {
+                            results.push({ original, dsg, category });
+                            matchCount++;
+                        }
+                    } else {
+                        // DSG型号搜索模式：搜索DSG型号
+                        if (!searchTerm || dsg.toLowerCase().includes(searchTerm.toLowerCase())) {
+                            results.push({ original, dsg, category });
+                            matchCount++;
+                        }
+                    }
+                }
+            }
+            
+            // 显示结果计数
+            resultsCount.textContent = `${matchCount} 条结果`;
+            
+            // 如果没有匹配结果
+            if (matchCount === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <i>😕</i>
+                        <p>没有找到匹配的型号</p>
+                        <p>请尝试其他搜索词或选择其他分类</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 渲染搜索结果
+            for (const result of results) {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                
+                // 根据搜索模式确定高亮字段
+                let highlightedOriginal = result.original;
+                let highlightedDSG = result.dsg;
+                
+                if (searchTerm) {
+                    const regex = new RegExp(`(${searchTerm})`, 'gi');
+                    
+                    if (searchMode === 'original') {
+                        highlightedOriginal = result.original.replace(regex, '<span class="highlight">$1</span>');
+                    } else {
+                        highlightedDSG = result.dsg.replace(regex, '<span class="highlight">$1</span>');
+                    }
+                }
+                
+                // 构建结果HTML
+                let resultHTML = '';
+                
+                if (searchMode === 'original') {
+                    resultHTML = `
+                        <div class="result-direction">
+                            <div style="flex: 1">
+                                <div class="result-type-label">原型号</div>
+                                <div class="original-model">${highlightedOriginal}</div>
+                            </div>
+                            <span class="arrow">→</span>
+                            <div style="flex: 1">
+                                <div class="result-type-label">DSG型号</div>
+                                <div class="dsg-model">${highlightedDSG}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultHTML = `
+                        <div class="result-direction">
+                            <div style="flex: 1">
+                                <div class="result-type-label">DSG型号</div>
+                                <div class="dsg-model">${highlightedDSG}</div>
+                            </div>
+                            <span class="arrow">→</span>
+                            <div style="flex: 1">
+                                <div class="result-type-label">原型号</div>
+                                <div class="original-model">${highlightedOriginal}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+              // 添加相机详细信息（如果是Basler或大恒相机型号）
+if (cameraCategories.includes(result.category) && cameraDetails[result.original]) {
+    const details = cameraDetails[result.original];
+    resultHTML += `
+        <div class="camera-details">
+            <div class="detail-row">
+                <span class="detail-label">快门:</span>
+                <span class="detail-value">${details.快门}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">帧率:</span>
+                <span class="detail-value">${details.帧率} fps</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">类型:</span>
+                <span class="detail-value">${details.类型}</span>
+            </div>
+            ${details.分辨率 ? `
+            <div class="detail-row">
+                <span class="detail-label">分辨率:</span>
+                <span class="detail-value">${details.分辨率}</span>
+            </div>` : ''}
+        </div>
+    `;
+}
+
+// 添加光源详细信息
+if (lightingCategories.includes(result.category) && lightingDetails[result.original]) {
+    const details = lightingDetails[result.original];
+    resultHTML += `
+        <div class="lighting-details">
+            <div class="detail-row">
+                <span class="detail-label">尺寸:</span>
+                <span class="detail-value">${details.尺寸}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">颜色:</span>
+                <span class="detail-value">${details.颜色}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">功率:</span>
+                <span class="detail-value">${details.功率}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">电压:</span>
+                <span class="detail-value">${details.电压}</span>
+            </div>
+            ${details.角度 ? `
+            <div class="detail-row">
+                <span class="detail-label">角度:</span>
+                <span class="detail-value">${details.角度}</span>
+            </div>` : ''}
+        </div>
+    `;
+}
+
+// 添加镜头详细信息
+if (lensCategories.includes(result.category) && lensDetails[result.original]) {
+    const details = lensDetails[result.original];
+    resultHTML += `
+        <div class="lens-details">
+            ${details.焦距 ? `
+            <div class="detail-row">
+                <span class="detail-label">焦距:</span>
+                <span class="detail-value">${details.焦距}</span>
+            </div>` : ''}
+            ${details.放大倍率 ? `
+            <div class="detail-row">
+                <span class="detail-label">放大倍率:</span>
+                <span class="detail-value">${details.放大倍率}</span>
+            </div>` : ''}
+            ${details.光圈 ? `
+            <div class="detail-row">
+                <span class="detail-label">光圈:</span>
+                <span class="detail-value">${details.光圈}</span>
+            </div>` : ''}
+            ${details.接口 ? `
+            <div class="detail-row">
+                <span class="detail-label">接口:</span>
+                <span class="detail-value">${details.接口}</span>
+            </div>` : ''}
+            ${details.工作距离 ? `
+            <div class="detail-row">
+                <span class="detail-label">工作距离:</span>
+                <span class="detail-value">${details.工作距离}</span>
+            </div>` : ''}
+            ${details.像圈 ? `
+            <div class="detail-row">
+                <span class="detail-label">像圈:</span>
+                <span class="detail-value">${details.像圈}</span>
+            </div>` : ''}
+            ${details.类型 ? `
+            <div class="detail-row">
+                <span class="detail-label">类型:</span>
+                <span class="detail-value">${details.类型}</span>
+            </div>` : ''}
+        </div>
+    `;
+}
+
+// 添加控制器和线材详细信息
+if ((controllerCategories.includes(result.category) || cableCategories.includes(result.category)) && 
+    accessoryDetails[result.original]) {
+    const details = accessoryDetails[result.original];
+    resultHTML += `
+        <div class="accessory-details">
+            ${details.类型 ? `
+            <div class="detail-row">
+                <span class="detail-label">类型:</span>
+                <span class="detail-value">${details.类型}</span>
+            </div>` : ''}
+            ${details.长度 ? `
+            <div class="detail-row">
+                <span class="detail-label">长度:</span>
+                <span class="detail-value">${details.长度}</span>
+            </div>` : ''}
+            ${details.接口 ? `
+            <div class="detail-row">
+                <span class="detail-label">接口:</span>
+                <span class="detail-value">${details.接口}</span>
+            </div>` : ''}
+            ${details.输出 ? `
+            <div class="detail-row">
+                <span class="detail-label">输出:</span>
+                <span class="detail-value">${details.输出}</span>
+            </div>` : ''}
+            ${details.功率 ? `
+            <div class="detail-row">
+                <span class="detail-label">功率:</span>
+                <span class="detail-value">${details.功率}</span>
+            </div>` : ''}
+            ${details.电压 ? `
+            <div class="detail-row">
+                <span class="detail-label">电压:</span>
+                <span class="detail-value">${details.电压}</span>
+            </div>` : ''}
+            ${details.电流 ? `
+            <div class="detail-row">
+                <span class="detail-label">电流:</span>
+                <span class="detail-value">${details.电流}</span>
+            </div>` : ''}
+            ${details.控制方式 ? `
+            <div class="detail-row">
+                <span class="detail-label">控制方式:</span>
+                <span class="detail-value">${details.控制方式}</span>
+            </div>` : ''}
+        </div>
+    `;
+}
+                
+                resultHTML += `<div class="category">${result.category}</div>`;
+                
+                resultItem.innerHTML = resultHTML;
+                resultsContainer.appendChild(resultItem);
+            }
+        }
+
+        // 初始化页面
+        function initPage() {
+            calculateTotalCount();
+            renderCategoryTags();
+            
+            // 绑定搜索模式切换事件
+            document.getElementById('searchModeOriginal').addEventListener('click', () => switchSearchMode('original'));
+            document.getElementById('searchModeDSG').addEventListener('click', () => switchSearchMode('dsg'));
+            
+            // 绑定搜索事件
+            const searchInput = document.getElementById('searchInput');
+            const searchButton = document.getElementById('searchButton');
+            
+            // 搜索按钮点击事件
+            searchButton.addEventListener('click', () => {
+                searchTerm = searchInput.value.trim();
+                performSearch();
+            });
+            
+            // 输入框回车事件
+            searchInput.addEventListener('keyup', (event) => {
+                if (event.key === 'Enter') {
+                    searchTerm = searchInput.value.trim();
+                    performSearch();
+                }
+            });
+            
+            // 输入框输入事件（实时搜索）
+            searchInput.addEventListener('input', () => {
+                searchTerm = searchInput.value.trim();
+                if (searchTerm.length === 0) {
+                    // 清空搜索词时也更新结果
+                    performSearch();
+                } else if (searchTerm.length >= 2) {
+                    // 输入至少2个字符时触发搜索
+                    performSearch();
+                }
+            });
+            
+            // 初始显示所有型号
+            performSearch();
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
